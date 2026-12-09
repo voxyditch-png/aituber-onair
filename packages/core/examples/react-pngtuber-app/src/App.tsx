@@ -70,6 +70,25 @@ export default function App() {
   const [avatarReaction, setAvatarReaction] =
     useState<PngTuberEmotionReaction | null>(null);
 
+  useEffect(() => {
+    if (!avatarReaction) return;
+
+    const durations = {
+      happy: 1300,
+      surprised: 1500,
+      angry: 1700,
+      sad: 1700,
+      relaxed: 1300,
+      thinking: 1500,
+    };
+
+    const timer = window.setTimeout(() => {
+      setAvatarReaction(null);
+    }, durations[avatarReaction.effect] ?? 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [avatarReaction]);
+
   const emitAvatarReaction = useCallback(
     (draft: PngTuberEmotionReactionDraft) => {
       reactionIdRef.current += 1;

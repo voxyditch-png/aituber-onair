@@ -440,7 +440,9 @@ export function AvatarBackground({
     () => selectImageKey(mouthOpen, eyesClosed),
     [mouthOpen, eyesClosed],
   );
-  const imageSrc = avatarImageUrls?.[imageKey] || AVATAR_IMAGES[imageKey];
+  const imageSrc = activeReaction?.effect
+    ? `/avatar/${activeReaction.effect}.png`
+    : avatarImageUrls?.[imageKey] || AVATAR_IMAGES[imageKey];
   const showImage = Boolean(imageSrc) && failedImageSrc !== imageSrc;
 
   return (

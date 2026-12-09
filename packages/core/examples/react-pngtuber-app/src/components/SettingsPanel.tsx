@@ -960,6 +960,44 @@ export function SettingsPanel({
 
   return (
     <div className="settings-panel">
+      <button
+        type="button"
+        style={{ padding: '12px', marginBottom: '12px', width: '100%', background: '#244c75', color: 'white', borderRadius: '8px' }}
+        onClick={() => {
+          const raw = localStorage.getItem('react-pngtuber-app-settings');
+          if (!raw) {
+            alert('No saved settings found.');
+            return;
+          }
+          const data = JSON.parse(raw);
+          const backup = {
+            version: 1,
+            llm: {
+              provider: data.llm?.provider,
+              model: data.llm?.model,
+              systemPrompt: data.llm?.systemPrompt
+            },
+            tts: {
+              engine: data.tts?.engine,
+              geminiTtsModel: data.tts?.geminiTtsModel,
+              geminiTtsLanguageCode: data.tts?.geminiTtsLanguageCode,
+              geminiTtsPrompt: data.tts?.geminiTtsPrompt,
+              speaker: data.tts?.speaker,
+              voices: data.tts?.voices
+            }
+          };
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'VTuber-Character-Backup.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }}
+      >
+        Export Character
+      </button>
+
       {/* LLM Section */}
       <div className="settings-section">
         <button
