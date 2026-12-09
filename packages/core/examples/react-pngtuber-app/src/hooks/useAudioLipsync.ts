@@ -27,7 +27,13 @@ export function useAudioLipsync() {
 
   useEffect(() => {
     const unlockAudio = () => {
-      const ctx = getAudioContext();
+      const session = (navigator as Navigator & {
+          audioSession?: { type: string };
+        }).audioSession;
+        if (session) {
+          session.type = 'playback';
+        }
+        const ctx = getAudioContext();
 
       if (ctx.state !== 'running') {
         void ctx.resume().catch(console.error);
