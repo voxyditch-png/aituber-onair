@@ -81,7 +81,7 @@ export function createConfigurationError(message: string): VoiceEngineError {
 export async function fetchWithTimeout(
   input: RequestInfo | URL,
   init: RequestInit = {},
-  timeoutMs = 30_000,
+  timeoutMs = 120_000,
 ): Promise<Response> {
   if (init.signal || typeof AbortController === 'undefined') {
     return fetch(input, init);
