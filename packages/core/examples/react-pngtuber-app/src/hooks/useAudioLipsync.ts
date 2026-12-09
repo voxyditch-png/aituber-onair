@@ -69,7 +69,7 @@ export function useAudioLipsync() {
       stopCurrent();
 
       const ctx = getAudioContext();
-      if (ctx.state === 'suspended') {
+      if (ctx.state !== 'running') {
         await ctx.resume();
       }
 
@@ -132,6 +132,17 @@ export function useAudioLipsync() {
       // Cleanup when playback ends
       return new Promise<void>((resolve) => {
         source.onended = () => {
+          source.disconnect();
+          gain.disconnect();
+          analyser.disconnect();
+
+          if (sourceRef.current !== source) {
+            resolve();
+            return;
+          }
+
+          analyserRef.current = null;
+
           if (rafRef.current) {
             cancelAnimationFrame(rafRef.current);
             rafRef.current = 0;

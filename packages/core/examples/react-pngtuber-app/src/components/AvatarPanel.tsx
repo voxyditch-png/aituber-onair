@@ -443,7 +443,11 @@ export function AvatarBackground({
   const imageSrc = activeReaction?.effect
     ? `/avatar/${activeReaction.effect}.png`
     : avatarImageUrls?.[imageKey] || AVATAR_IMAGES[imageKey];
-  const showImage = Boolean(imageSrc) && failedImageSrc !== imageSrc;
+  const safeImageSrc =
+    failedImageSrc === imageSrc
+      ? '/avatar/mouth_close_eyes_open.png'
+      : imageSrc;
+  const showImage = Boolean(safeImageSrc) && failedImageSrc !== safeImageSrc;
 
   return (
     <div className="avatar-background">
@@ -457,11 +461,11 @@ export function AvatarBackground({
         />
         {showImage && (
           <img
-            src={imageSrc}
+            src={safeImageSrc}
             alt=""
             className="avatar-image"
             onError={() => {
-              setFailedImageSrc(imageSrc);
+              setFailedImageSrc(safeImageSrc);
             }}
           />
         )}
