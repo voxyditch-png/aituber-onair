@@ -25,6 +25,22 @@ export function useAudioLipsync() {
     return ctxRef.current;
   }, []);
 
+  useEffect(() => {
+    const unlockAudio = () => {
+      const ctx = getAudioContext();
+
+      if (ctx.state !== 'running') {
+        void ctx.resume().catch(console.error);
+      }
+    };
+    window.addEventListener('touchend', unlockAudio);
+    window.addEventListener('click', unlockAudio);
+    return () => {
+      window.removeEventListener('touchend', unlockAudio);
+      window.removeEventListener('click', unlockAudio);
+    };
+  }, [getAudioContext]);
+
   const stopCurrent = useCallback(() => {
     // Stop the currently playing source
     if (sourceRef.current) {
