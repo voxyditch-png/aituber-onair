@@ -55,7 +55,7 @@ export function ChatPanel({
       : backgroundImageUrl
         ? {
             backgroundImage: `url(${backgroundImageUrl})`,
-            backgroundSize: 'cover',
+            backgroundSize: 'contain', backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
           }
         : undefined;

@@ -1535,3 +1535,17 @@ body {
     align-self: start;
   }
 }
+
+/* Codey404 broadcast positioning */
+.avatar-background {
+  align-items: flex-end;
+}
+
+.avatar-background .avatar-container {
+  width: min(85vh, 95vw);
+  height: min(85vh, 95vw);
+}
+
+.avatar-background .avatar-image {
+  object-position: center bottom;
+}
