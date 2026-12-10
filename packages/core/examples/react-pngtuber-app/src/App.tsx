@@ -59,7 +59,7 @@ export default function App() {
   const [settingsDialogDragging, setSettingsDialogDragging] = useState(false);
   const [streamErrorMessage, setStreamErrorMessage] = useState('');
   const [backgroundImageUrl, setBackgroundImageUrl] = useState<string | null>(
-    null,
+    '/codey-background.png',
   );
   const [avatarImageUrls, setAvatarImageUrls] = useState<AvatarImageUrls>({});
   const backgroundObjectUrlRef = useRef<string | null>(null);
