@@ -224,6 +224,19 @@ export default function App() {
   });
   const updateTwitchAccessToken = settingsHook.updateTwitchAccessToken;
 
+  useEffect(() => {
+    if (isProcessing || isSpeaking || settingsOpen) return;
+    if (localStorage.getItem('codeyAutonomous') !== 'on') return;
+
+    const codeyIdleTimer = window.setTimeout(() => {
+      processChat(
+        'Start a fresh, entertaining conversation with your Twitch audience. Stay in character, avoid repeating previous topics, keep it brief and appropriate for Twitch. Never invent viewer messages.'
+      );
+    }, 45000);
+
+    return () => window.clearTimeout(codeyIdleTimer);
+  }, [isProcessing, isSpeaking, settingsOpen, messages, processChat]);
+
   const handleSend = useCallback(
     (text: string) => {
       // Stop previous audio if speech is currently playing
