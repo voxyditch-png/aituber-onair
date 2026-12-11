@@ -217,12 +217,68 @@ export async function connectTwitchChat(
 
       if (type === 'session_welcome') {
         await subscribe(message.payload.session.id);
+        const events = [
+          { type: 'channel.follow', version: '2', condition: { broadcaster_user_id: broadcasterId, moderator_user_id: userId } },
+          { type: 'channel.subscribe', version: '1', condition: { broadcaster_user_id: broadcasterId } },
+          { type: 'channel.subscription.gift', version: '1', condition: { broadcaster_user_id: broadcasterId } },
+          { type: 'channel.subscription.message', version: '1', condition: { broadcaster_user_id: broadcasterId } },
+          { type: 'channel.cheer', version: '1', condition: { broadcaster_user_id: broadcasterId } },
+          { type: 'channel.raid', version: '1', condition: { to_broadcaster_user_id: broadcasterId } },
+        ];
+        await Promise.allSettled(events.map(async (event) => {
+          const response = await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Client-Id': clientId,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              ...event,
+              transport: {
+                method: 'websocket',
+                session_id: message.payload.session.id,
+              },
+            }),
+          });
+          console.info('Codeyverse event:', event.type, response.status);
+        }));
+
         return;
       }
 
       if (type === 'session_reconnect') {
         reconnect(message.payload.session.reconnect_url);
         return;
+      }
+
+      
+      if (type === 'notification') {
+        const eventType = message.payload.subscription.type;
+        const event = message.payload.event;
+        const reactions: Record<string, string> = {
+          'channel.follow': 'NEW PIXEL DETECTED! Welcome a new Pixel to the Codeyverse!',
+          'channel.subscribe': 'PIXEL UPGRADE! Celebrate a new subscription!',
+          'channel.subscription.gift': 'PIXEL MULTIPLICATION! Celebrate gifted subscriptions!',
+          'channel.subscription.message': 'PIXEL LOYALTY! Celebrate a returning subscriber!',
+          'channel.cheer': 'PIXEL POWER SURGE! Celebrate the Bits!',
+          'channel.raid': 'Celebrate an incoming raid with chaotic excitement!',
+        };
+        const reaction = reactions[eventType];
+        if (reaction) {
+          const id = message.metadata.message_id;
+          if (processedMessageIds.has(id)) return;
+          processedMessageIds.add(id);
+          if (eventType === 'channel.subscribe' && event.is_gift) return;
+          window.dispatchEvent(new CustomEvent('codeyverse-event', {
+            detail: {
+              reaction,
+              name: event.is_anonymous ? 'Anonymous Pixel' : (event.user_name || event.from_broadcaster_user_name || 'Pixel'),
+              count: event.total || event.bits || event.viewers || event.cumulative_months || 1,
+            },
+          }));
+          return;
+        }
       }
 
       if (type === 'session_keepalive' || type === 'revocation') {

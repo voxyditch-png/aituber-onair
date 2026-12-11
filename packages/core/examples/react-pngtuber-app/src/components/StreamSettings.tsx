@@ -144,7 +144,7 @@ export function StreamSettings({
         client_id: stream.twitchClientId,
         redirect_uri: twitchRedirectUri,
         response_type: 'token',
-        scope: 'user:read:chat',
+        scope: 'user:read:chat moderator:read:followers channel:read:subscriptions bits:read',
         state,
       });
 
