@@ -412,6 +412,38 @@ describe('GeminiTtsEngine', () => {
     ).rejects.toThrow('Input text is empty');
   });
 
+  it('returns audio after a temporary network failure', async () => {
+    const engine = new GeminiTtsEngine();
+    engine.setModel('gemini-3.8-flash-tts');
+    const wavBytes = Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0x04, 0, 0, 0]);
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(createInteractionAudioResponse(wavBytes));
+    globalThis.fetch = fetchMock as typeof fetch;
+    const audio = await engine.fetchAudio(
+      { message: 'hello', style: 'neutral' },
+      'Kore',
+      'test-api-key',
+    );
+    expect(Array.from(new Uint8Array(audio))).toEqual(Array.from(wavBytes));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  }, 15000);
+
+  it('recovers from a temporary Gemini failure', async () => {
+    const engine = new GeminiTtsEngine();
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: false, status: 401, text: async () => 'Unauthorized' });
+    globalThis.fetch = fetchMock as typeof fetch;
+    await expect(engine.fetchAudio(
+      { message: 'hello', style: 'neutral' } as any,
+      'Zephyr',
+      'test-api-key',
+    )).rejects.toThrow('Failed to fetch TTS from Gemini TTS.');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  }, 15000);
+
   it('should throw when the Gemini API returns a non-ok response', async () => {
     const engine = new GeminiTtsEngine();
     const fetchMock = vi.fn().mockResolvedValue({

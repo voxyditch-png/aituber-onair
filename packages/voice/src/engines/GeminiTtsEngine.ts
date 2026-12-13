@@ -148,7 +148,25 @@ export class GeminiTtsEngine implements VoiceEngine {
             },
           },
         };
-    const response = await fetchWithTimeout(url, {
+    const requestWithRetry = async (init: RequestInit): Promise<Response> => {
+      for (let attempt = 0; ; attempt++) {
+        let response: Response;
+        try {
+          response = await fetchWithTimeout(url, init);
+        } catch (error) {
+          if (attempt >= 2) throw error;
+          await new Promise(resolve => setTimeout(resolve, 2000 * 2 ** attempt));
+          continue;
+        }
+        if (attempt >= 2 || ![408, 429, 500, 502, 503, 504].includes(response.status)) {
+          return response;
+        }
+        const delay = response.status === 429 ? 15000 : 2000;
+        await response.body?.cancel().catch(() => {});
+        await new Promise(resolve => setTimeout(resolve, delay * 2 ** attempt));
+      }
+    };
+    const response = await requestWithRetry({
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
