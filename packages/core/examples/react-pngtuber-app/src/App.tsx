@@ -224,18 +224,45 @@ export default function App() {
   });
   const updateTwitchAccessToken = settingsHook.updateTwitchAccessToken;
 
+  
+  const storyIndex = useRef(0);
+
   useEffect(() => {
     if (isProcessing || isSpeaking || settingsOpen) return;
-    if (localStorage.getItem('codeyAutonomous') !== 'on') return;
 
-    const codeyIdleTimer = window.setTimeout(() => {
-      processChat(
-        'Start a fresh, entertaining conversation with your Twitch audience. Stay in character, avoid repeating previous topics, keep it brief and appropriate for Twitch. Never invent viewer messages.'
-      );
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      if (localStorage.getItem('codeyAutonomous') !== 'on') return;
+
+      try {
+        const stories = ['/stories/001.wav'];
+        const url = stories[storyIndex.current % stories.length];
+
+        const response = await fetch(url, {
+          signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error('Story unavailable');
+
+        const audio = await response.arrayBuffer();
+
+        if (controller.signal.aborted) return;
+
+        storyIndex.current += 1;
+        await play(audio);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error('Story playback failed:', error);
+        }
+      }
     }, 45000);
 
-    return () => window.clearTimeout(codeyIdleTimer);
-  }, [isProcessing, isSpeaking, settingsOpen, messages, processChat]);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isProcessing, isSpeaking, settingsOpen, messages, play]);
 
 
   const codeyEventQueue = useRef<string[]>([]);
