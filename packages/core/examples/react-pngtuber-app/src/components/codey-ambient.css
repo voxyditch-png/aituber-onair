@@ -1,0 +1,10 @@
+@keyframes codeyAmbientGlow {
+  0% {
+    background-size: 140% 140%, 140% 140%, contain;
+    background-position: 0% 20%, 100% 80%, center;
+  }
+  100% {
+    background-size: 140% 140%, 140% 140%, contain;
+    background-position: 70% 80%, 20% 10%, center;
+  }
+}

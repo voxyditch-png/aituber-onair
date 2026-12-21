@@ -1,3 +1,4 @@
+import "./codey-ambient.css";
 import type { ChatMessage } from '../types/chat';
 import type { VisualSettings } from '../types/settings';
 import type { AvatarImageUrls } from './AvatarPanel';
@@ -54,7 +55,8 @@ export function ChatPanel({
       ? { backgroundColor: '#00ff00' }
       : backgroundImageUrl
         ? {
-            backgroundImage: `url(${backgroundImageUrl})`,
+            backgroundImage: `radial-gradient(ellipse at 20% 40%, rgba(255,0,150,0.12), transparent 55%), radial-gradient(ellipse at 80% 60%, rgba(0,220,255,0.12), transparent 55%), url(${backgroundImageUrl})`,
+        animation: 'codeyAmbientGlow 18s ease-in-out infinite alternate',
             backgroundSize: 'contain', backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
           }
