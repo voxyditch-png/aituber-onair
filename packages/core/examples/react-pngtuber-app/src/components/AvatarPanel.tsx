@@ -342,7 +342,7 @@ export function AvatarPanel({
   avatarImageUrls,
 }: AvatarPanelProps) {
   const eyesClosed = useBlink();
-  const mouthOpen = isSpeaking && mouthLevel >= 2;
+  const mouthOpen = isSpeaking && mouthLevel >= 1;
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
 
   const imageKey = useMemo(
@@ -401,7 +401,7 @@ export function AvatarBackground({
   onEffectAnchorReset,
 }: AvatarBackgroundProps) {
   const eyesClosed = useBlink();
-  const mouthOpen = isSpeaking && mouthLevel >= 2;
+  const mouthOpen = isSpeaking && mouthLevel >= 1;
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   const [manualReaction, setManualReaction] =
     useState<PngTuberEmotionReaction | null>(null);
