@@ -67,8 +67,27 @@ export function ChatPanel({
       className={`chat-panel${isBroadcast ? ' chat-panel-broadcast' : ''}${
         isBroadcast && shouldShowInput ? ' chat-panel-broadcast-input' : ''
       }`}
-      style={panelStyle}
-    >
+      style={{ ...panelStyle, position: 'relative', isolation: 'isolate' }}
+      >
+        {panelStyle?.backgroundImage && (
+          <video
+            src="/codey-background-silent.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              zIndex: -1,
+            }}
+          />
+        )}
       <button
         type="button"
         className="settings-button chat-settings-button"
