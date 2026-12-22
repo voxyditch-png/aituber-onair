@@ -56,7 +56,7 @@ export function ChatPanel({
       : backgroundImageUrl
         ? {
             backgroundImage: `radial-gradient(ellipse at 20% 40%, rgba(255,0,150,0.12), transparent 55%), radial-gradient(ellipse at 80% 60%, rgba(0,220,255,0.12), transparent 55%), url(${backgroundImageUrl})`,
-        animation: 'codeyAmbientGlow 18s ease-in-out infinite alternate',
+        animation: 'none',
             backgroundSize: 'contain', backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
           }
