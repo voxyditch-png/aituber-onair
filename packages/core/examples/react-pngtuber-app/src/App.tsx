@@ -236,7 +236,7 @@ export default function App() {
       if (localStorage.getItem('codeyAutonomous') !== 'on') return;
 
       try {
-        const stories = ['/stories/001.wav'];
+        const stories = ['/stories/001.wav', '/stories/002.wav', '/stories/003.wav', '/stories/004.wav', '/stories/005.wav'];
         const url = stories[storyIndex.current % stories.length];
 
         const response = await fetch(url, {
@@ -256,7 +256,7 @@ export default function App() {
           console.error('Story playback failed:', error);
         }
       }
-    }, 45000);
+    }, 120000);
 
     return () => {
       window.clearTimeout(timer);
