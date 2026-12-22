@@ -416,18 +416,6 @@ export function AvatarBackground({
       : showManualControls
         ? manualReaction
         : null;
-  const [visibleReaction, setVisibleReaction] =
-    useState<PngTuberEmotionReaction | null>(null);
-
-  useEffect(() => {
-    setVisibleReaction(activeReaction);
-    if (!activeReaction) return;
-    const timer = window.setTimeout(() => {
-      setVisibleReaction(null);
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [activeReaction]);
-
   const playbackRef = useEmotionPlayback(activeReaction);
 
   useEffect(() => {
@@ -452,8 +440,8 @@ export function AvatarBackground({
     () => selectImageKey(mouthOpen, eyesClosed),
     [mouthOpen, eyesClosed],
   );
-  const imageSrc = visibleReaction?.effect
-    ? `/avatar/${visibleReaction.effect}.png`
+  const imageSrc = activeReaction?.effect
+    ? `/avatar/${activeReaction.effect}.png`
     : avatarImageUrls?.[imageKey] || AVATAR_IMAGES[imageKey];
   const safeImageSrc =
     failedImageSrc === imageSrc
