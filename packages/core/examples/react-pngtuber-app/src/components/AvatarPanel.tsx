@@ -273,7 +273,19 @@ function EmotionEffectCanvas({
     observer.observe(container);
     resize();
 
+    let lastDraw = -Infinity;
+    let wasActive = true;
+
     const draw = (now: number) => {
+      const active = playbackRef.current.weight > 0 || anchorEditorOpen;
+
+      if ((!active && !wasActive) || now - lastDraw < 32) {
+        animationFrame = requestAnimationFrame(draw);
+        return;
+      }
+
+      lastDraw = now;
+      wasActive = active;
       const context = canvas.getContext('2d');
       if (context) {
         context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
@@ -452,13 +464,13 @@ export function AvatarBackground({
   return (
     <div className="avatar-background">
       <div className="avatar-container">
-        <EmotionEffectCanvas
+        {showManualControls && anchorEditorOpen && (<EmotionEffectCanvas
           layer="back"
           playbackRef={playbackRef}
           anchor={effectAnchor}
           anchorEditorOpen={false}
           onAnchorPoint={handleAnchorPoint}
-        />
+        />)}
         {showImage && (
           <img
             src={safeImageSrc}
@@ -472,13 +484,13 @@ export function AvatarBackground({
         {!showImage && (
           <FallbackAvatar mouthOpen={mouthOpen} eyesClosed={eyesClosed} />
         )}
-        <EmotionEffectCanvas
+        {showManualControls && anchorEditorOpen && (<EmotionEffectCanvas
           layer="front"
           playbackRef={playbackRef}
           anchor={effectAnchor}
           anchorEditorOpen={showManualControls && anchorEditorOpen}
           onAnchorPoint={handleAnchorPoint}
-        />
+        />)}
       </div>
       {showManualControls && (
         <div
